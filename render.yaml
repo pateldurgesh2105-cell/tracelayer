@@ -1,0 +1,31 @@
+services:
+  - type: pserv
+    name: tracelayer-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.api
+    dockerContext: .
+    plan: starter
+    region: oregon
+    disk:
+      name: tracelayer-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: TRACELAYER_STORAGE_DIR
+        value: /var/data/storage
+      - key: TRACELAYER_SCHEDULER_ENABLED
+        value: "true"
+      - key: TRACELAYER_REQUIRE_EVENT_TOKEN
+        value: "true"
+  - type: web
+    name: tracelayer-dashboard
+    runtime: docker
+    dockerfilePath: ./Dockerfile.dashboard
+    dockerContext: .
+    plan: starter
+    region: oregon
+    envVars:
+      - key: TRACELAYER_API_URL
+        value: http://tracelayer-api:10000
+      - key: TRACELAYER_DASHBOARD_PASSWORD
+        sync: false

@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /opt/tracelayer
+COPY requirements-api.txt ./requirements-api.txt
+RUN python -m pip install --upgrade pip && pip install -r requirements-api.txt
+COPY app ./app
+COPY tracelayer_sdk ./tracelayer_sdk
+COPY scripts ./scripts
+RUN mkdir -p /var/data/storage
+ENV TRACELAYER_STORAGE_DIR=/var/data/storage TRACELAYER_SCHEDULER_ENABLED=true
+CMD sh -c 'uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}'
